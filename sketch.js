@@ -1,5 +1,13 @@
+// 修正 FastClick is not defined 的錯誤，若環境中缺少此函式庫則建立一個空的物件以避免報錯
+if (typeof window.FastClick === 'undefined') {
+  window.FastClick = {
+    attach: () => { }
+  };
+}
+
 let grasses = [];
 let bubbles = [];
+let iframe;
 
 function setup() {
   let cnv = createCanvas(windowWidth, windowHeight);
@@ -8,7 +16,7 @@ function setup() {
   cnv.style('z-index', '1');
 
   // 建立 iframe 顯示網頁，設定為全螢幕並置於背景
-  let iframe = createElement('iframe');
+  iframe = createElement('iframe');
   iframe.attribute('src', 'https://www.et.tku.edu.tw');
   iframe.position(0, 0);
   iframe.size(windowWidth, windowHeight);
@@ -31,8 +39,7 @@ function setup() {
 }
 
 function draw() {
-  // 背景設為 #90e0ef (144, 224, 239) 且透明度 0.2 (約 51/255)，讓後方網頁顯現
-  background(144, 224, 239, 51);
+  clear();
   noStroke();
   blendMode(BLEND); // 確保混合模式為 BLEND，產生重疊透明感
 
@@ -118,5 +125,12 @@ class Bubble {
 
   isDead() {
     return this.alpha <= 0;
+  }
+}
+
+function windowResized() {
+  resizeCanvas(windowWidth, windowHeight);
+  if (iframe) {
+    iframe.size(windowWidth, windowHeight);
   }
 }
